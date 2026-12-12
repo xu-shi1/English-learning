@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>My Vocabulary Builder</title>
+    <title>My Cloud Vocabulary App</title>
     <style>
         * {
             box-sizing: border-box;
@@ -12,47 +12,66 @@
             -webkit-tap-highlight-color: transparent;
         }
         body {
-            background: #1a1a2e;
+            background: #121220;
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #fff;
+            height: 100vh;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            color: #fff;
             overflow: hidden;
         }
-        .app-container {
-            width: 90%;
-            max-width: 420px;
+
+        /* 顶部导航栏 */
+        .top-bar {
+            padding: 20px;
             text-align: center;
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding: 0 10px;
-        }
-        h1 {
             font-size: 1.2rem;
-            font-weight: 500;
-            color: #4facfe;
-        }
-        .progress-badge {
-            background: rgba(79, 172, 254, 0.2);
-            color: #4facfe;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
             font-weight: bold;
-            border: 1px solid #4facfe;
+            color: #4facfe;
+            background: #1a1a2e;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            z-index: 10;
         }
+
+        /* 页面容器 */
+        .page-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+        .page-container.active { display: block; }
+
+        /* ========== 主页样式 ========== */
+        .home-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .home-card h2 { font-size: 1.5rem; margin-bottom: 10px; }
+        .home-card p { color: rgba(255,255,255,0.7); font-size: 0.9rem; }
         
-        /* 卡片样式 */
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        .menu-icon { font-size: 2rem; margin-right: 20px; }
+        .menu-text h3 { font-size: 1.2rem; margin-bottom: 5px; }
+        .menu-text p { font-size: 0.8rem; color: #888; }
+
+        /* ========== 背单词卡片样式 ========== */
         .card-scene {
             width: 100%;
-            height: 360px;
+            height: 380px;
             perspective: 1200px;
             cursor: pointer;
             margin-bottom: 25px;
@@ -64,9 +83,7 @@
             transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
             transform-style: preserve-3d;
         }
-        .card.is-flipped {
-            transform: rotateY(180deg);
-        }
+        .card.is-flipped { transform: rotateY(180deg); }
         .card-face {
             position: absolute;
             width: 100%;
@@ -80,270 +97,332 @@
             padding: 25px;
             box-shadow: 0 20px 40px rgba(0,0,0,0.4);
         }
-        .card-front {
-            background: linear-gradient(145deg, #ffffff, #f0f0f0);
-            color: #1a1a2e;
-        }
-        .card-back {
-            background: linear-gradient(145deg, #00f2fe, #4facfe);
-            color: #fff;
-            transform: rotateY(180deg);
-            padding: 30px 25px;
-        }
-        .word-en {
-            font-size: 2.6rem;
-            font-weight: bold;
-            margin-bottom: 8px;
-            word-break: break-word;
-        }
-        .definition {
-            font-size: 1.3rem;
-            line-height: 1.6;
-            text-align: center;
-            width: 100%;
-        }
-        .hint {
-            font-size: 0.8rem;
-            color: #999;
-            position: absolute;
-            bottom: 20px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .card-back .hint {
-            color: rgba(255,255,255,0.7);
-        }
-        
-        /* 按钮区 */
-        .actions {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
+        .card-front { background: linear-gradient(145deg, #ffffff, #f0f0f0); color: #1a1a2e; }
+        .card-back { background: linear-gradient(145deg, #00f2fe, #4facfe); color: #fff; transform: rotateY(180deg); }
+        .word-en { font-size: 2.6rem; font-weight: bold; margin-bottom: 8px; word-break: break-word; }
+        .definition { font-size: 1.3rem; line-height: 1.6; text-align: center; width: 100%; }
+        .hint { font-size: 0.8rem; color: #999; position: absolute; bottom: 20px; text-transform: uppercase; }
+        .card-back .hint { color: rgba(255,255,255,0.7); }
+
+        .actions { display: flex; gap: 15px; margin-bottom: 20px; }
         button {
-            border: none;
-            border-radius: 16px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 15px 0;
+            border: none; border-radius: 16px; font-size: 1rem; font-weight: bold;
+            cursor: pointer; transition: all 0.2s; padding: 15px 0;
         }
-        button:active {
-            transform: scale(0.96);
-        }
-        .btn-skip {
-            flex: 1;
-            background: rgba(255,255,255,0.1);
-            color: #fff;
-        }
-        .btn-learned {
-            flex: 2;
-            background: #10b981;
-            color: #fff;
-            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
-        }
+        button:active { transform: scale(0.96); }
+        .btn-skip { flex: 1; background: rgba(255,255,255,0.1); color: #fff; }
+        .btn-learned { flex: 2; background: #10b981; color: #fff; box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4); }
         
-        /* 发音键 */
         .speak-btn {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(0,0,0,0.05);
-            border-radius: 50%;
-            width: 44px;
-            height: 44px;
-            border: none;
-            font-size: 1.4rem;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-        .speak-btn:active {
-            transform: scale(1.15);
-            background: rgba(0,0,0,0.1);
+            position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.05);
+            border-radius: 50%; width: 44px; height: 44px; font-size: 1.4rem;
         }
 
-        .reset-btn {
-            background: none;
-            border: none;
-            color: #ff6b6b;
-            font-size: 0.85rem;
-            text-decoration: underline;
-            margin-top: 10px;
-            cursor: pointer;
+        /* ========== 已背单词列表样式 ========== */
+        .word-list { list-style: none; }
+        .word-item {
+            background: rgba(255,255,255,0.05);
+            border-left: 4px solid #4facfe;
+            padding: 15px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
+        .word-item h4 { font-size: 1.2rem; color: #4facfe; margin-bottom: 5px; }
+        .word-item p { font-size: 0.9rem; color: #ccc; }
+        .empty-tip { text-align: center; color: #666; margin-top: 50px; font-size: 1rem; }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            display: flex;
+            background: #1a1a2e;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 10px 0;
+            z-index: 10;
+        }
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+        .nav-item.active { color: #4facfe; font-weight: bold; }
+        .nav-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+
+        .back-btn {
+            background: none; color: #888; font-size: 0.9rem; padding: 0;
+            text-align: left; margin-bottom: 15px; display: inline-block;
+        }
+
+        /* 加载动画 */
+        .loading-spin {
+            display: inline-block; width: 20px; height: 20px;
+            border: 3px solid rgba(255,255,255,0.3); border-radius: 50%;
+            border-top-color: #fff; animation: spin 1s ease-in-out infinite;
+            margin-bottom: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
-        <div class="header">
-            <h1>Vocabulary Builder</h1>
-            <div class="progress-badge" id="progressBadge">0 / 0</div>
+    <div class="top-bar" id="topBar">主页</div>
+
+    <!-- 1. 主页 -->
+    <div class="page-container active" id="page-home">
+        <div class="home-card">
+            <h2>Cloud Vocabulary ☁️</h2>
+            <p>海量云端词库，实时翻译，无限学习。</p>
         </div>
-        
+        <div class="menu-btn" onclick="switchPage('study')">
+            <div class="menu-icon">📖</div>
+            <div class="menu-text">
+                <h3>开始背单词</h3>
+                <p>从云端随机抽取真实词汇</p>
+            </div>
+        </div>
+        <div class="menu-btn" onclick="switchPage('myWords')">
+            <div class="menu-icon">📚</div>
+            <div class="menu-text">
+                <h3>我的词库</h3>
+                <p>查看已经掌握的记忆单词</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 背单词 -->
+    <div class="page-container" id="page-study">
+        <button class="back-btn" onclick="switchPage('home')">← 返回主页</button>
         <div class="card-scene" id="cardScene">
             <div class="card" id="card">
                 <div class="card-face card-front">
-                    <button class="speak-btn" id="speakBtn" title="Listen">🔊</button>
+                    <button class="speak-btn" id="speakBtn">🔊</button>
                     <div class="word-en" id="enWord">Loading...</div>
-                    <div class="hint">Tap to see Chinese meaning</div>
+                    <div class="hint">点击卡片查看释义</div>
                 </div>
                 <div class="card-face card-back">
-                    <div class="definition" id="cnWord">加载中...</div>
-                    <div class="hint">点击翻回</div>
+                    <div id="cnWord" class="definition">
+                        <div class="loading-spin"></div>
+                        <div>正在从云端翻译...</div>
+                    </div>
+                    <div class="hint">点击卡片翻回</div>
                 </div>
             </div>
         </div>
-
         <div class="actions">
             <button class="btn-skip" onclick="nextWord(false)">Skip</button>
             <button class="btn-learned" onclick="nextWord(true)">I know it</button>
         </div>
-        
-        <button class="reset-btn" onclick="resetProgress()">Reset my progress</button>
+    </div>
+
+    <!-- 3. 我的词库 -->
+    <div class="page-container" id="page-myWords">
+        <button class="back-btn" onclick="switchPage('home')">← 返回主页</button>
+        <div id="learnedListContainer"></div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="switchPage('home')"><span class="nav-icon">🏠</span>主页</div>
+        <div class="nav-item" id="nav-study" onclick="switchPage('study')"><span class="nav-icon">📖</span>学习</div>
+        <div class="nav-item" id="nav-myWords" onclick="switchPage('myWords')"><span class="nav-icon">📚</span>词库</div>
     </div>
 
     <script>
         // ==========================================
-        // 👇 绝对精准的本地词库（40个核心词）👇
+        // 🌐 联网机制 1：云端海量词库获取
+        // 我们使用 GitHub 上的开源词典库来随机抽词
         // ==========================================
-        const myWordBank = [
-            { en: "abandon", cn: "v. 放弃，抛弃" },
-            { en: "absolute", cn: "adj. 绝对的，完全的" },
-            { en: "academic", cn: "adj. 学术的，学院的" },
-            { en: "accelerate", cn: "v. 加速，促进" },
-            { en: "accommodate", cn: "v. 容纳，适应，提供住宿" },
-            { en: "accompany", cn: "v. 陪伴，伴随" },
-            { en: "accomplish", cn: "v. 完成，实现" },
-            { en: "accurate", cn: "adj. 准确的，精确的" },
-            { en: "achieve", cn: "v. 达到，取得" },
-            { en: "acknowledge", cn: "v. 承认，致谢" },
-            { en: "adapt", cn: "v. 适应，改编" },
-            { en: "adequate", cn: "adj. 充足的，适当的" },
-            { en: "adjust", cn: "v. 调整，调节" },
-            { en: "admire", cn: "v. 钦佩，赞赏" },
-            { en: "adopt", cn: "v. 收养，采纳" },
-            { en: "advocate", cn: "v. 提倡，拥护" },
-            { en: "aesthetic", cn: "adj. 审美的，美学的" },
-            { en: "affect", cn: "v. 影响，感染" },
-            { en: "aggregate", cn: "n. 总计 / v. 聚集" },
-            { en: "allocate", cn: "v. 分配，拨出" },
-            { en: "ambiguous", cn: "adj. 模棱两可的" },
-            { en: "anticipate", cn: "v. 预期，预料" },
-            { en: "apparent", cn: "adj. 明显的，表面的" },
-            { en: "arbitrary", cn: "adj. 任意的，武断的" },
-            { en: "assess", cn: "v. 评估，评定" },
-            { en: "assume", cn: "v. 假定，承担" },
-            { en: "attribute", cn: "v. 归因于 / n. 属性" },
-            { en: "authentic", cn: "adj. 真实的，地道的" },
-            { en: "benefit", cn: "n. 利益 / v. 有益于" },
-            { en: "bias", cn: "n. 偏见，偏心" },
-            { en: "capacity", cn: "n. 容量，能力" },
-            { en: "category", cn: "n. 种类，类别" },
-            { en: "cognitive", cn: "adj. 认知的" },
-            { en: "coincide", cn: "v. 同时发生，一致" },
-            { en: "commit", cn: "v. 犯（罪），承诺" },
-            { en: "compensate", cn: "v. 补偿，赔偿" },
-            { en: "competent", cn: "adj. 胜任的，有能力的" },
-            { en: "complex", cn: "adj. 复杂的" },
-            { en: "comprehensive", cn: "adj. 综合的，全面的" },
-            { en: "conclude", cn: "v. 得出结论，结束" }
-        ];
+        const CLOUD_WORD_URL = "https://raw.githubusercontent.com/first20hours/google-10000-english/master/google-10000-english-usa-no-swears-medium.txt";
 
-        // 初始化记忆数据
-        let learnedWords = [];
+        let cloudWordBank = []; // 存放从网络拉下来的词
+        let learnedWords = [];  // 存放你背过的词
+
+        // 初始化记忆
         try {
-            const saved = localStorage.getItem('myLearnedWords_v3');
-            if (saved) learnedWords = JSON.parse(saved);
+            const saved = JSON.parse(localStorage.getItem('myLearnedWords_cloud')) || [];
+            learnedWords = saved;
         } catch (e) {}
 
-        let currentWord = {};
-        
-        const card = document.getElementById('card');
-        const enWordEl = document.getElementById('enWord');
-        const cnWordEl = document.getElementById('cnWord');
-        const progressBadge = document.getElementById('progressBadge');
-        const speakBtn = document.getElementById('speakBtn');
+        let currentWord = "";
+        let isFlipped = false;
 
-        // 更新进度条
-        function updateProgress() {
-            progressBadge.textContent = `${learnedWords.length} / ${myWordBank.length}`;
-            if (learnedWords.length === myWordBank.length) {
-                enWordEl.textContent = "🎉 All Done!";
-                cnWordEl.textContent = "恭喜你！这本词书已经背完了。";
-                progressBadge.textContent = "Completed";
+        // 页面切换逻辑
+        const pages = {
+            home: document.getElementById('page-home'),
+            study: document.getElementById('page-study'),
+            myWords: document.getElementById('page-myWords')
+        };
+        const navs = {
+            home: document.getElementById('nav-home'),
+            study: document.getElementById('nav-study'),
+            myWords: document.getElementById('nav-myWords')
+        };
+        const topBar = document.getElementById('topBar');
+
+        function switchPage(pageId) {
+            Object.keys(pages).forEach(key => {
+                pages[key].classList.remove('active');
+                navs[key].classList.remove('active');
+            });
+            pages[pageId].classList.add('active');
+            navs[pageId].classList.add('active');
+            
+            if(pageId === 'home') topBar.textContent = '主页';
+            if(pageId === 'study') { topBar.textContent = '背单词'; loadWord(); }
+            if(pageId === 'myWords') { topBar.textContent = '我的词库'; renderLearnedList(); }
+        }
+
+        // ==========================================
+        // 🌐 联网机制 2：下载海量词库到本地内存
+        // ==========================================
+        async function initCloudDictionary() {
+            if (cloudWordBank.length > 0) return; // 已经下载过了
+            try {
+                const response = await fetch(CLOUD_WORD_URL);
+                const text = await response.text();
+                // 把文本按行分割，过滤掉短词和没用的词
+                let words = text.split('\n').map(w => w.trim()).filter(w => w.length > 3 && w.length < 12);
+                cloudWordBank = words;
+                console.log("云端词库加载完毕，共有单词: ", cloudWordBank.length);
+            } catch (error) {
+                console.error("词库加载失败，请检查网络", error);
+                // 如果断网了，给几个兜底的词
+                cloudWordBank = ["abandon", "absolute", "academic", "achieve"];
             }
         }
 
-        // 加载新单词
-        function loadWord() {
-            // 过滤出还没背过的单词
-            const unlearnedWords = myWordBank.filter(w => !learnedWords.includes(w.en));
-            
-            if (unlearnedWords.length === 0) {
-                updateProgress();
-                return; 
+        // ==========================================
+        // 🌐 联网机制 3：实时翻译 API
+        // ==========================================
+        async function fetchTranslation(word) {
+            try {
+                // 调用免费翻译接口（将英文翻译成中文）
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${word}&langpair=en|zh-CN`);
+                const data = await res.json();
+                
+                if(data && data.responseData && data.responseData.translatedText) {
+                    // 处理一下返回的格式，避免全大写
+                    let translated = data.responseData.translatedText;
+                    // 简单的首字母大写处理
+                    return translated.charAt(0).toUpperCase() + translated.slice(1).toLowerCase();
+                }
+                return "暂无翻译";
+            } catch (error) {
+                return "网络错误，翻译失败";
             }
-
-            // 随机抽一个
-            currentWord = unlearnedWords[Math.floor(Math.random() * unlearnedWords.length)];
-            
-            // 更新卡片
-            card.classList.remove('is-flipped');
-            enWordEl.textContent = currentWord.en;
-            cnWordEl.textContent = currentWord.cn;
-            
-            updateProgress();
         }
 
-        // 点击卡片翻转
-        card.addEventListener('click', (e) => {
+        // 核心：加载单词
+        async function loadWord() {
+            // 首次使用时，拉取云端词库
+            if (cloudWordBank.length === 0) {
+                document.getElementById('enWord').textContent = "云端加载中...";
+                await initCloudDictionary();
+            }
+
+            // 从云端词库中剔除已学过的
+            const unlearned = cloudWordBank.filter(w => !learnedWords.includes(w));
+            
+            if (unlearned.length === 0) {
+                document.getElementById('enWord').textContent = "🎉 All Done!";
+                return;
+            }
+
+            // 随机抽词
+            currentWord = unlearned[Math.floor(Math.random() * unlearned.length)];
+            
+            // 重置卡片
+            isFlipped = false;
+            document.getElementById('card').classList.remove('is-flipped');
+            
+            // 更新正面英文
+            document.getElementById('enWord').textContent = currentWord;
+            
+            // 更新背面（显示加载中）
+            document.getElementById('cnWord').innerHTML = `
+                <div class="loading-spin"></div>
+                <div style="margin-top:10px; font-size:1rem; color:rgba(255,255,255,0.7)">正在获取翻译...</div>
+            `;
+
+            // 异步去获取翻译（不阻塞英文的显示）
+            const cnMeaning = await fetchTranslation(currentWord);
+            
+            // 如果此时用户还没换词，就把翻译填进去
+            if(document.getElementById('enWord').textContent === currentWord) {
+                document.getElementById('cnWord').innerHTML = `<div style="font-size:1.4rem; font-weight:bold; padding:10px;">${cnMeaning}</div>`;
+            }
+        }
+
+        // 卡片翻转
+        document.getElementById('card').addEventListener('click', (e) => {
             if(e.target.closest('.speak-btn')) return; 
-            card.classList.toggle('is-flipped');
+            isFlipped = !isFlipped;
+            document.getElementById('card').classList.toggle('is-flipped');
         });
 
-        // 点击发音
-        speakBtn.addEventListener('click', (e) => {
+        // 发音
+        document.getElementById('speakBtn').addEventListener('click', (e) => {
             e.stopPropagation();
-            if (!currentWord.en) return;
+            if (!currentWord) return;
             window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(currentWord.en);
+            const utterance = new SpeechSynthesisUtterance(currentWord);
             utterance.lang = 'en-US'; 
             utterance.rate = 0.85; 
             window.speechSynthesis.speak(utterance);
         });
 
-        // 核心记忆控制
+        // 下个词逻辑
         function nextWord(isLearned) {
-            if (isLearned && currentWord.en) {
-                if (!learnedWords.includes(currentWord.en)) {
-                    learnedWords.push(currentWord.en);
+            if (isLearned && currentWord) {
+                if (!learnedWords.includes(currentWord)) {
+                    learnedWords.push(currentWord);
                     try {
-                        localStorage.setItem('myLearnedWords_v3', JSON.stringify(learnedWords));
-                    } catch (e) {
-                        console.log("本地存储不可用");
-                    }
+                        localStorage.setItem('myLearnedWords_cloud', JSON.stringify(learnedWords));
+                    } catch (e) {}
                 }
             }
             loadWord();
         }
 
-        // 重置进度
-        function resetProgress() {
-            if(confirm("确定要清空记忆，重新开始背吗？")) {
-                learnedWords = [];
-                try {
-                    localStorage.removeItem('myLearnedWords_v3');
-                } catch (e) {}
-                loadWord();
+        // 渲染已学列表
+        async function renderLearnedList() {
+            const container = document.getElementById('learnedListContainer');
+            
+            if (learnedWords.length === 0) {
+                container.innerHTML = '<div class="empty-tip">暂无已掌握的单词，快去背单词吧！</div>';
+                return;
             }
+
+            let html = '<ul class="word-list">';
+            // 倒序显示，最新的在上面
+            for (let i = learnedWords.length - 1; i >= 0; i--) {
+                const word = learnedWords[i];
+                // 这里为了不卡顿，我们就先不联网查翻译了，直接显示英文
+                html += `
+                    <li class="word-item">
+                        <div>
+                            <h4>${word}</h4>
+                            <p style="color:#888; font-size:0.8rem;">在云端词典中已掌握</p>
+                        </div>
+                        <button style="background:none; font-size:1.2rem; color:#4facfe" onclick="playAudio('${word}')">🔊</button>
+                    </li>
+                `;
+            }
+            html += '</ul>';
+            container.innerHTML = html;
         }
 
-        window.onload = loadWord;
+        function playAudio(text) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; 
+            window.speechSynthesis.speak(utterance);
+        }
     </script>
 </body>
 </html>
